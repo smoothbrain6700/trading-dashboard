@@ -45,6 +45,35 @@ return { ...s, account: str(s.account), strategy: str(s.strategy), closed: num(s
 avg_pnl_pct: num(s.avg_pnl_pct), realized: num(s.realized), open: num(s.open) ?? 0, unrealized: num(s.unrealized),
 exits: { signal: num(ex.signal) ?? 0, stop: num(ex.stop) ?? 0, gap_stop: num(ex.gap_stop) ?? 0, max_hold: num(ex.max_hold) ?? 0 } };
 }
+function sleeve(s) {
+s = obj(s);
+const st = obj(s.stats);
+return {
+...s,
+id: str(s.id) || 'sleeve', label: str(s.label) || str(s.id) || 'Sleeve', strategy: str(s.strategy),
+status: ['ok', 'no_data', 'error'].includes(s.status) ? s.status : 'ok',
+as_of: strOrNull(s.as_of), inception_date: strOrNull(s.inception_date),
+equity: num(s.equity), cash: num(s.cash), starting_cash: num(s.starting_cash), pnl: num(s.pnl), pnl_pct: num(s.pnl_pct),
+day_pnl: num(s.day_pnl), max_drawdown: num(s.max_drawdown), excess_pnl_pct_points: num(s.excess_pnl_pct_points),
+primary_benchmark: strOrNull(s.primary_benchmark),
+equity_history: arr(s.equity_history).map((h) => ({ date: str(obj(h).date), equity: num(obj(h).equity), cash: num(obj(h).cash), bench: obj(obj(h).bench) })),
+benchmarks: arr(s.benchmarks).map((b) => ({ name: str(obj(b).name), pnl_pct: num(obj(b).pnl_pct),
+series: arr(obj(b).series).filter((p) => Array.isArray(p) && p.length === 2).map((p) => [str(p[0]), num(p[1])]) })),
+positions: arr(s.positions).map((p) => ({ ...obj(p), symbol: str(obj(p).symbol) || '?', qty: num(obj(p).qty), entry_price: num(obj(p).entry_price),
+last_price: num(obj(p).last_price), stop_price: num(obj(p).stop_price), unrealized: num(obj(p).unrealized), unrealized_pct: num(obj(p).unrealized_pct) })),
+trades: arr(s.trades).map(trade),
+stats: { ...st, closed: num(st.closed) ?? 0, wins: num(st.wins) ?? 0, win_rate: num(st.win_rate), avg_pnl_pct: num(st.avg_pnl_pct),
+realized: num(st.realized), unrealized: num(st.unrealized) },
+watch: arr(s.watch).map((w) => ({ ...obj(w), symbol: str(obj(w).symbol) })),
+rebalance: s.rebalance && typeof s.rebalance === 'object' ? s.rebalance : null,
+settings: { values: obj(obj(s.settings).values), hash: strOrNull(obj(s.settings).hash) },
+};
+}
+function settingsBlock(x) {
+if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+return { ...x, values: obj(x.values), defaults: obj(x.defaults), schema: x.schema && typeof x.schema === 'object' ? x.schema : null,
+overridden: arr(x.overridden).map(str), overrides: obj(x.overrides), remote: obj(x.remote), version: str(x.version), next_run: strOrNull(x.next_run) };
+}
 function backtest(b) {
 if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
 return { generated_at: strOrNull(b.generated_at), period: obj(b.period),
@@ -76,6 +105,8 @@ trades: arr(raw.trades).map(trade),
 strategies: arr(raw.strategies).map(strategy),
 backtest: backtest(raw.backtest),
 thinking: arr(raw.thinking).map(thinking),
+sleeves: arr(raw.sleeves).map(sleeve),
+settings: settingsBlock(raw.settings),
 },
 };
 }

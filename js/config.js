@@ -36,4 +36,5 @@ trendsChartHeight: 160,
 trendsPrefsKey: 'paperbot:trends:v1',
 trendsSections: ['equity', 'cumPnl', 'winRate', 'byStrategy', 'bySymbol', 'monthly'],
 trendsTones: ['blue', 'yellow', 'green', 'red'],
+settingsApiUrl: './api/settings',   // only answers when the page is served by scripts/settings_server.sh
 };

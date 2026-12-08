@@ -10,8 +10,10 @@ import * as trades from './screens/trades.js';
 import * as thinking from './screens/thinking.js';
 import * as strategies from './screens/strategies.js';
 import * as trends from './screens/trends.js';
+import * as sleeves from './screens/sleeves.js';
+import * as settings from './screens/settings.js';
 
-const SCREENS = { overview, positions, trades, thinking, strategies, trends };
+const SCREENS = { overview, positions, trades, thinking, strategies, trends, sleeves, settings };
 const $ = (id) => document.getElementById(id);
 const view = { data: null, source: null, problem: null, loading: false };
 
